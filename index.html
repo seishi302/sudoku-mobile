@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f8fafc" id="theme-color-meta">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>數獨 Sudoku</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <h1>數獨</h1>
+        <button id="difficulty-badge" class="difficulty-pill" aria-label="切換難度">
+          <span id="current-difficulty-label">中等</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+      </div>
+      <div class="top-actions">
+        <button id="btn-stats" class="icon-btn" aria-label="統計資料" title="統計資料">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        </button>
+        <button id="btn-theme" class="icon-btn" aria-label="切換深色模式" title="切換主題">
+          <svg id="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <svg id="icon-sun" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        </button>
+        <button id="btn-settings" class="icon-btn" aria-label="設定" title="設定">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="status-item">
+        <span class="status-label">錯誤</span>
+        <span id="mistakes-display" class="status-value">0 / 3</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">分數</span>
+        <span id="score-display" class="status-value">0</span>
+      </div>
+      <div class="status-item timer-group">
+        <span id="timer-display" class="status-value tabular-nums">00:00</span>
+        <button id="btn-pause" class="pause-btn" aria-label="暫停遊戲">
+          <svg id="icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+          <svg id="icon-play" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sudoku Board -->
+    <main class="board-wrapper">
+      <div id="board-toast" class="board-toast hidden" role="status" aria-live="polite"></div>
+      <div id="sudoku-board" class="sudoku-board" role="grid" aria-label="數獨棋盤"></div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="board-overlay hidden">
+        <div class="overlay-content">
+          <div class="overlay-icon">⏸️</div>
+          <h2>遊戲已暫停</h2>
+          <p>休息一下，隨時繼續</p>
+          <button id="btn-resume" class="primary-btn">繼續遊戲</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Action Controls -->
+    <div class="controls-bar">
+      <button id="btn-undo" class="control-btn" aria-label="復原">
+        <div class="control-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
+        </div>
+        <span>復原</span>
+      </button>
+
+      <button id="btn-erase" class="control-btn" aria-label="清除">
+        <div class="control-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.4 2.8c.8-.8 2-.8 2.8 0L21 7.6c.8.8.8 2 0 2.8L11.4 20"></path></svg>
+        </div>
+        <span>清除</span>
+      </button>
+
+      <button id="btn-notes" class="control-btn" aria-label="筆記模式" aria-pressed="false">
+        <div class="control-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+          <span id="notes-badge" class="badge">OFF</span>
+        </div>
+        <span>筆記</span>
+      </button>
+
+      <button id="btn-hint" class="control-btn" aria-label="提示">
+        <div class="control-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path></svg>
+          <span id="hint-badge" class="badge badge-accent">3</span>
+        </div>
+        <span>提示</span>
+      </button>
+    </div>
+
+    <!-- Number Pad -->
+    <div id="numpad" class="numpad" role="group" aria-label="數字鍵盤">
+      <!-- Generated by JS: 1-9 -->
+    </div>
+  </div>
+
+  <!-- New Game / Difficulty Modal -->
+  <div id="modal-difficulty" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>開始新遊戲</h3>
+        <button class="close-modal icon-btn" aria-label="關閉">&times;</button>
+      </div>
+      <div class="difficulty-list">
+        <button class="diff-option" data-diff="easy">
+          <div class="diff-info">
+            <span class="diff-name">簡單</span>
+            <span class="diff-desc">適合新手暖身</span>
+          </div>
+          <span class="diff-arrow">›</span>
+        </button>
+        <button class="diff-option" data-diff="medium">
+          <div class="diff-info">
+            <span class="diff-name">中等</span>
+            <span class="diff-desc">平衡的邏輯挑戰</span>
+          </div>
+          <span class="diff-arrow">›</span>
+        </button>
+        <button class="diff-option" data-diff="hard">
+          <div class="diff-info">
+            <span class="diff-name">困難</span>
+            <span class="diff-desc">需要進階推理解法</span>
+          </div>
+          <span class="diff-arrow">›</span>
+        </button>
+        <button class="diff-option" data-diff="expert">
+          <div class="diff-info">
+            <span class="diff-name">專家</span>
+            <span class="diff-desc">極限燒腦考驗</span>
+          </div>
+          <span class="diff-arrow">›</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Modal -->
+  <div id="modal-stats" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>遊戲統計</h3>
+        <button class="close-modal icon-btn" aria-label="關閉">&times;</button>
+      </div>
+      <div class="stats-tabs" id="stats-tabs">
+        <button class="stats-tab active" data-diff="easy">簡單</button>
+        <button class="stats-tab" data-diff="medium">中等</button>
+        <button class="stats-tab" data-diff="hard">困難</button>
+        <button class="stats-tab" data-diff="expert">專家</button>
+      </div>
+      <div id="stats-content" class="stats-grid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>遊戲設定</h3>
+        <button class="close-modal icon-btn" aria-label="關閉">&times;</button>
+      </div>
+      <div class="settings-list">
+        <label class="setting-item">
+          <div class="setting-text">
+            <span class="setting-title">錯誤上限 (3 次)</span>
+            <span class="setting-desc">關閉後可無限次嘗試</span>
+          </div>
+          <input type="checkbox" id="setting-mistake-limit" checked>
+          <span class="toggle-switch"></span>
+        </label>
+        <label class="setting-item">
+          <div class="setting-text">
+            <span class="setting-title">自動移除筆記</span>
+            <span class="setting-desc">填入數字時自動清除同行/列/宮格筆記</span>
+          </div>
+          <input type="checkbox" id="setting-auto-notes" checked>
+          <span class="toggle-switch"></span>
+        </label>
+        <label class="setting-item">
+          <div class="setting-text">
+            <span class="setting-title">高光相同數字</span>
+            <span class="setting-desc">選取數字時高亮棋盤上所有相同數字</span>
+          </div>
+          <input type="checkbox" id="setting-highlight-same" checked>
+          <span class="toggle-switch"></span>
+        </label>
+        <label class="setting-item">
+          <div class="setting-text">
+            <span class="setting-title">顯示剩餘數字計數</span>
+            <span class="setting-desc">在數字鍵盤上顯示尚未填入的數量</span>
+          </div>
+          <input type="checkbox" id="setting-show-remaining" checked>
+          <span class="toggle-switch"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over / Victory Modal -->
+  <div id="modal-endgame" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <div id="endgame-icon" class="endgame-icon">🏆</div>
+      <h2 id="endgame-title">恭喜過關！</h2>
+      <p id="endgame-subtitle">你完成了這局數獨挑戰</p>
+      <div class="endgame-summary">
+        <div class="summary-box">
+          <span class="summary-label">難度</span>
+          <span id="endgame-diff" class="summary-val">中等</span>
+        </div>
+        <div class="summary-box">
+          <span class="summary-label">時間</span>
+          <span id="endgame-time" class="summary-val">04:12</span>
+        </div>
+        <div class="summary-box">
+          <span class="summary-label">分數</span>
+          <span id="endgame-score" class="summary-val">1,250</span>
+        </div>
+      </div>
+      <div class="endgame-actions">
+        <button id="btn-endgame-secondary" class="secondary-btn hidden">再試一次</button>
+        <button id="btn-endgame-primary" class="primary-btn">開始新局</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="sudoku.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
